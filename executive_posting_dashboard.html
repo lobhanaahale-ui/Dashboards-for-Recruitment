@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Executive Posting Funnel Dashboard</title>
+<style>
+:root {
+  --bg:#0f172a; --panel:#111827; --card:#ffffff; --ink:#172033; --muted:#667085;
+  --blue:#2563eb; --cyan:#06b6d4; --violet:#7c3aed; --green:#16a34a; --amber:#f59e0b; --red:#dc2626;
+  --soft:#f4f7fb; --line:#e5e7eb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#0b1222,#172554 45%,#155e75);color:var(--ink)}
+.header{padding:36px 42px;color:white}
+.header h1{margin:0;font-size:34px;letter-spacing:-.5px}
+.header p{margin:8px 0 0;color:#dbeafe;font-size:15px}
+.wrap{padding:0 32px 36px}
+.grid{display:grid;gap:18px}
+.kpis{grid-template-columns:repeat(5,minmax(140px,1fr));margin-bottom:18px}
+.card{background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.5);border-radius:18px;box-shadow:0 18px 50px rgba(2,6,23,.22);padding:20px}
+.kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.kpi .value{font-size:30px;font-weight:800;margin-top:6px}
+.kpi .note{color:var(--muted);font-size:12px;margin-top:4px}
+.two{grid-template-columns:1.15fr .85fr}
+h2{margin:0 0 14px;font-size:20px}
+h3{margin:0 0 8px;font-size:15px}
+.insight{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.callout{border-radius:14px;padding:14px;background:#f8fafc;border:1px solid #e2e8f0}
+.callout b{display:block;margin-bottom:4px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{text-align:left;color:#475467;background:#f8fafc;border-bottom:1px solid var(--line);padding:11px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td{padding:11px 10px;border-bottom:1px solid #eef2f7;vertical-align:middle}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.sub{font-size:11px;color:var(--muted);margin-top:3px}
+.stackbar{height:16px;width:100%;background:#e5e7eb;border-radius:999px;overflow:hidden;display:flex;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.stackbar span{height:100%;display:block}
+.lead{background:var(--cyan)} .app{background:var(--amber)} .interview{background:var(--violet)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:6px 0 14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.pill{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.high,.red{background:#fee2e2;color:#991b1b} .medium,.orange{background:#ffedd5;color:#9a3412} .watch,.amber{background:#fef3c7;color:#92400e} .green{background:#dcfce7;color:#166534}
+.bar{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden} .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.h0{background:#f8fafc} .h1{background:#dbeafe} .h2{background:#fde68a} .h3{background:#fecaca;font-weight:800}
+.footer{color:#dbeafe;padding:0 42px 30px;font-size:12px}
+.small{font-size:12px;color:var(--muted)}
+@media(max-width:1000px){.kpis,.two,.insight{grid-template-columns:1fr}.wrap{padding:0 14px 24px}.header{padding:28px 18px}}
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Executive Posting Funnel Dashboard</h1>
+    <p>Hiring workflow percentages, posting-level delays, and funnel bottlenecks from the uploaded postings export.</p>
+  </div>
+  <div class="wrap">
+    <div class="grid kpis">
+      <div class="card kpi"><div class="label">Active postings</div><div class="value">18</div><div class="note">currently published</div></div>
+      <div class="card kpi"><div class="label">Closed postings</div><div class="value">25</div><div class="note">closed in export</div></div>
+      <div class="card kpi"><div class="label">Avg time to hire</div><div class="value">67.4d</div><div class="note">benchmark for delay risk</div></div>
+      <div class="card kpi"><div class="label">Total hires</div><div class="value">32</div><div class="note">posting-attributed hires</div></div>
+      <div class="card kpi"><div class="label">Conversion</div><div class="value">0.16%</div><div class="note">hires / opportunities</div></div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h2>Leadership Highlights</h2>
+        <div class="insight">
+          <div class="callout"><b>Primary delay pattern</b><span class="small">Across hired postings, <b>Interview and Offer</b> is the most common largest stage delay.</span></div>
+          <div class="callout"><b>Longest cycle</b><span class="small">Lead Satellite Systems Engineer: <b>296.4 days</b>, with 95% in Interview & Offer.</span></div>
+          <div class="callout"><b>Open-role risk</b><span class="small"><b>2</b> active postings have been active/open for more than 180 days.</span></div>
+        </div>
+        <p class="small" style="margin-top:14px">Interpretation: very low hire percentages are expected where applicant volume is extremely high. Example: 1 hire from 1,618 opportunities rounds to roughly 0.06%, while 1 hire from 25 opportunities is 4%.</p>
+      </div>
+      <div class="card">
+        <h2>Stage Legend</h2>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--cyan)"></i>Lead</span>
+          <span><i class="dot" style="background:var(--amber)"></i>Applicant</span>
+          <span><i class="dot" style="background:var(--violet)"></i>Interview & Offer</span>
+        </div>
+        <p class="small">The stacked bars show what percentage of each posting’s successful-hire cycle was spent in each funnel stage. A high Interview & Offer share usually signals scheduling, feedback, calibration, or offer approval friction. A high Applicant share signals screening/review delays.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2>Posting-Level Funnel Delay Ranking</h2>
+      <table>
+        <thead><tr><th>Posting</th><th class="num">Hires</th><th class="num">Opps</th><th class="num">Hire %</th><th class="num">Stage Days</th><th>Workflow % by Funnel Stage</th><th>Risk</th></tr></thead>
+        <tbody>
+    <tr>
+      <td><b>Lead Satellite Systems Engineer</b><div class='sub'>Closed · Owner: Marianela Mata</div></td>
+      <td class='num'>1</td>
+      <td class='num'>394</td>
+      <td class='num'>0.25%</td>
+      <td class='num'><b>296.4</b></td>
+      <td>
+        <div class='stackbar' title='Lead 0.0%, Applicant 5.3%, Interview & Offer 94.7%'>
+          <span class='lead' style='width:0.0%'></span>
+          <span class='app' style='width:5.3%'></span>
+          <span class='interview' style='width:94.7%'></span>
+        </div>
+        <div class='sub'>Interview and Offer · Lead 0% / Applicant 5% / Interview 95%</div>
+      </td>
+      <td><span class='pill high'>High</span></td>
+    </tr>
+    <tr>
+      <td><b>Quality Inspector</b><div class='sub'>Closed · Owner: Marianela Mata</div></td>
+      <td class='num'>1</td>
+      <td class='num'>534</td>
+      <td class='num'>0.19%</td>
+      <td class='num'><b>185.9</b></td>
+      <td>
+        <div class='stackbar' title='Lead 0.0%, Applicant 91.2%, Interview & Offer 8.8%'>
+          <span class='lead' style='width:0.0%'></span>
+          <span class='app' style='width:91.2%'></span>
+          <span class='interview' style='width:8.8%'></span>
+        </div>
+        <div class='sub'>Applicant · Lead 0% / Applicant 91% / Interview 9%</div>
+      </td>
+      <td><span class='pill high'>High</span></td>
+    </tr>
+    <tr>
+      <td><b>Senior Electrical Systems Engineer</b><div class='sub'>Closed · Owner: Marianela Mata</div></td>
+      <td class='num'>2</td>
+      <td class='num'>746</td>
+      <td class='num'>0.27%</td>
+      <td class='num'><b>128.5</b></td>
+      <td>
+        <div class='stackbar' title='Lead 64.1%, Applicant 0.0%, Interview & Offer 35.9%'>
+          <span class='lead' style='width:64.1%'></span>
+          <span class='app' style='width:0.0%'></span>
+          <span class='interview' style='width:35.9%'></span>
+        </div>
+        <div class='sub'>Lead · Lead 64% / Applicant 0% / Interview 36%</div>
+      </td>
+      <td><span class='pill high'>High</span></td>
+    </tr>
+    <tr>
+      <td><b>Head of Marketing</b><div class='sub'>Closed · Owner: Rabia Nasrallah</div></td>
+      <td class='num'>2</td>
+      <td class='num'>794</td>
+      <td class='num'>0.25%</td>
+      <td class='num'><b>112.6</b></td>
+      <td>
+        <div class='stackbar' title='Lead 11.5%, Applicant 79.0%, Interview & Offer 9.4%'>
+          <span class='lead' style='width:11.5%'></span>
+          <span class='app' style='width:79.0%'></span>
+          <span class='interview' style='width:9.4%'></span>
+        </div>
+        <div class='sub'>Applicant · Lead 12% / Applicant 79% / Interview 9%</div>
+      </td>
+      <td><span class='pill medium'>Medium</span></td>
+    </tr>
+    <tr>
+      <td><b>Senior Program Manager</b><div class='sub'>Closed · Owner: Rabia Nasrallah</div></td>
+      <td class='num'>1</td>
+      <td class='num'>351</td>
+      <td class='num'>0.28%</td>
+      <td class='num'><b>70.2</b></td>
+      <td>
+        <div class='stackbar' title='Lead 0.0%, Applicant 18.8%, Interview & Offer 81.2%'>
+          <span class='lead' style='width:0.0%'></span>
+          <span class='app' style='width:18.8%'></span>
+          <span class='interview' style='width:81.2%'></span>
+        </div>
+        <div class='sub'>Interview and Offer · Lead 0% / Applicant 19% / Interview 81%</div>
+      </td>
+      <td><span class='pill medium'>Medium</span></td>
+    </tr>
+    <tr>
+      <td><b>Manufacturing Test Engineer</b><div class='sub'>Closed · Owner: Rabia Nasrallah</div></td>
+      <td class='num'>2</td>
+      <td class='num'>376</td>
+      <td class='num'>0.53%</td>
+      <td class='num'><b>69.5</b></td>
+      <td>
+        <div class='stackbar' title='Lead 0.0%, Applicant 5.2%, Interview & Offer 94.8%'>
+          <span class='lead' style='width:0.0%'></span>
+          <span class='app' style='width:5.2%'></span>
+          <span class='interview' style='width:94.8%'></span>
+        </div>
+        <div class='sub'>Interview and Offer · Lead 0% / Applicant 5% / Interview 95%</div>
+      </td>
+      <td><span class='pill medium'>Medium</span></td>
+    </tr>
+    <tr>
+      <td><b>Mechanical &amp; Dynamics Engineer</b><div class='sub'>Closed · Owner: Marianela Mata</div></td>
+      <td class='num'>1</td>
+      <td class='num'>322</td>
+      <td class='num'>0.31%</td>
+      <td class='num'><b>65.9</b></td>
+      <td>
+        <div class='stackbar' title='Lead 0.0%, Applicant 4.7%, Interview & Offer 95.3%'>
+          <span class='lead' style='width:0.0%'></span>
+          <span class='app' style='width:4.7%'></span>
+          <span class='interview' style='width:95.3%'></span>
+        </div>
+        <div class='sub'>Interview and Offer · Lead 0% / Applicant 5% / Interview 95%</div>
+      </td>
+      <td><span class='pill watch'>Watch</span></td>
+    </tr>
+    <tr>
+      <td><b>Receiving Specialist</b><div class='sub'>Closed · Owner: Rabia Nasrallah</div></td>
+      <td class='num'>2</td>
+      <td class='num'>717</td>
+      <td class='num'>0.28%</td>
+      <td class='num'><b>63.3</b></td>
+      <td>
+        <div class='stackbar' title='Lead 0.0%, Applicant 11.2%, Interview & Offer 88.8%'>
+          <span class='lead' style='width:0.0%'></span>
+          <span class='app' style='width:11.2%'></span>
+          <span class='interview' style='width:88.8%'></span>
+        </div>
+        <div class='sub'>Interview and Offer · Lead 0% / Applicant 11% / Interview 89%</div>
+      </td>
+      <td><span class='pill watch'>Watch</span></td>
+    </tr>
+    <tr>
+      <td><b>Satellite AIT Electrical Engineer</b><div class='sub'>Closed · Owner: Marianela Mata</div></td>
+      <td class='num'>1</td>
+      <td class='num'>330</td>
+      <td class='num'>0.30%</td>
+      <td class='num'><b>58.6</b></td>
+      <td>
+        <div class='stackbar' title='Lead 0.0%, Applicant 2.4%, Interview & Offer 97.6%'>
+          <span class='lead' style='width:0.0%'></span>
+          <span class='app' style='width:2.4%'></span>
+          <span class='interview' style='width:97.6%'></span>
+        </div>
+        <div class='sub'>Interview and Offer · Lead 0% / Applicant 2% / Interview 98%</div>
+      </td>
+      <td><span class='pill watch'>Watch</span></td>
+    </tr>
+    <tr>
+      <td><b>Jr. Test Technician [Only Emirati]</b><div class='sub'>Closed · Owner: Marianela Mata</div></td>
+      <td class='num'>1</td>
+      <td class='num'>360</td>
+      <td class='num'>0.28%</td>
+      <td class='num'><b>57.3</b></td>
+      <td>
+        <div class='stackbar' title='Lead 0.0%, Applicant 16.2%, Interview & Offer 83.8%'>
+          <span class='lead' style='width:0.0%'></span>
+          <span class='app' style='width:16.2%'></span>
+          <span class='interview' style='width:83.8%'></span>
+        </div>
+        <div class='sub'>Interview and Offer · Lead 0% / Applicant 16% / Interview 84%</div>
+      </td>
+      <td><span class='pill watch'>Watch</span></td>
+    </tr></tbody>
+      </table>
+    </div>
+
+    <div class="grid two" style="margin-top:18px">
+      <div class="card">
+        <h2>Delay Heatmap: Which Funnel Takes Longer?</h2>
+        <table>
+          <thead><tr><th>Posting</th><th class="num">Days</th><th>Lead</th><th>Applicant</th><th>Interview</th><th>Largest Delay</th></tr></thead>
+          <tbody><tr><td>Lead Satellite Systems Engineer</td><td class='num'>296.4</td><td class='h0'>0%</td><td class='h0'>5%</td><td class='h3'>95%</td><td>Interview and Offer</td></tr><tr><td>Quality Inspector</td><td class='num'>185.9</td><td class='h0'>0%</td><td class='h3'>91%</td><td class='h0'>9%</td><td>Applicant</td></tr><tr><td>Senior Electrical Systems Engineer</td><td class='num'>128.5</td><td class='h2'>64%</td><td class='h0'>0%</td><td class='h1'>36%</td><td>Lead</td></tr><tr><td>Head of Marketing</td><td class='num'>112.6</td><td class='h0'>12%</td><td class='h2'>79%</td><td class='h0'>9%</td><td>Applicant</td></tr><tr><td>Senior Program Manager</td><td class='num'>70.2</td><td class='h0'>0%</td><td class='h0'>19%</td><td class='h3'>81%</td><td>Interview and Offer</td></tr><tr><td>Manufacturing Test Engineer</td><td class='num'>69.5</td><td class='h0'>0%</td><td class='h0'>5%</td><td class='h3'>95%</td><td>Interview and Offer</td></tr><tr><td>Mechanical &amp; Dynamics Engineer</td><td class='num'>65.9</td><td class='h0'>0%</td><td class='h0'>5%</td><td class='h3'>95%</td><td>Interview and Offer</td></tr><tr><td>Receiving Specialist</td><td class='num'>63.3</td><td class='h0'>0%</td><td class='h0'>11%</td><td class='h3'>89%</td><td>Interview and Offer</td></tr><tr><td>Satellite AIT Electrical Engineer</td><td class='num'>58.6</td><td class='h0'>0%</td><td class='h0'>2%</td><td class='h3'>98%</td><td>Interview and Offer</td></tr><tr><td>Jr. Test Technician [Only Emirati]</td><td class='num'>57.3</td><td class='h0'>0%</td><td class='h0'>16%</td><td class='h3'>84%</td><td>Interview and Offer</td></tr><tr><td>Manufacturing Software Engineer</td><td class='num'>56.0</td><td class='h0'>0%</td><td class='h0'>11%</td><td class='h3'>89%</td><td>Interview and Offer</td></tr><tr><td>RF Systems Engineer</td><td class='num'>55.9</td><td class='h0'>0%</td><td class='h0'>9%</td><td class='h3'>91%</td><td>Interview and Offer</td></tr><tr><td>Business Development Manager</td><td class='num'>49.9</td><td class='h0'>0%</td><td class='h0'>0%</td><td class='h3'>100%</td><td>Interview and Offer</td></tr><tr><td>Director of Manufacturing</td><td class='num'>40.9</td><td class='h0'>0%</td><td class='h0'>0%</td><td class='h3'>100%</td><td>Interview and Offer</td></tr><tr><td>Principal Solutions Architect</td><td class='num'>34.9</td><td class='h3'>100%</td><td class='h0'>0%</td><td class='h0'>0%</td><td>Lead</td></tr><tr><td>Jr. Mechanical Technician [Emirati Only]</td><td class='num'>34.2</td><td class='h0'>0%</td><td class='h0'>6%</td><td class='h3'>94%</td><td>Interview and Offer</td></tr><tr><td>Executive Assistant</td><td class='num'>21.8</td><td class='h0'>0%</td><td class='h0'>0%</td><td class='h3'>100%</td><td>Interview and Offer</td></tr><tr><td>Technical Training Manager</td><td class='num'>17.3</td><td class='h0'>0%</td><td class='h0'>0%</td><td class='h3'>100%</td><td>Interview and Offer</td></tr><tr><td>Accounting and Financial Analyst</td><td class='num'>10.1</td><td class='h3'>100%</td><td class='h0'>0%</td><td class='h0'>0%</td><td>Lead</td></tr><tr><td>Jr. Production Planner</td><td class='num'>5.9</td><td class='h3'>100%</td><td class='h0'>0%</td><td class='h0'>0%</td><td>Lead</td></tr><tr><td>Environmental Test Engineer</td><td class='num'>0.0</td><td class='h0'>0%</td><td class='h0'>0%</td><td class='h0'>0%</td><td>Lead</td></tr><tr><td>Satellite Operations Software Engineer</td><td class='num'>0.0</td><td class='h0'>0%</td><td class='h0'>0%</td><td class='h0'>0%</td><td>Lead</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Open / Aging Risk</h2>
+        <table>
+          <thead><tr><th>Posting</th><th>Status</th><th class="num">Days Open / Active</th><th class="num">Hired</th><th class="num">Opps</th><th>Risk</th></tr></thead>
+          <tbody><tr><td><b>VP of Business Development</b><div class='sub'>Orbitworks · Business Development</div></td><td>Published</td><td class='num'>422</td><td class='num'>1</td><td class='num'>1,618</td><td><span class='pill red'>Red</span></td></tr><tr><td><b>Satellite Operations Engineer (Orbitworks - UAE)</b><div class='sub'>Orbitworks · Satellite &amp; Customer Operations</div></td><td>Closed</td><td class='num'>374</td><td class='num'>—</td><td class='num'>218</td><td><span class='pill red'>Red</span></td></tr><tr><td><b>Senior Electrical Systems Engineer</b><div class='sub'>Orbitworks · Mission &amp; Program Engineering</div></td><td>Closed</td><td class='num'>340</td><td class='num'>2</td><td class='num'>746</td><td><span class='pill red'>Red</span></td></tr><tr><td><b>Satellite Operations Lead (Orbitworks - UAE)</b><div class='sub'>Orbitworks · Satellite &amp; Customer Operations</div></td><td>Closed</td><td class='num'>332</td><td class='num'>—</td><td class='num'>443</td><td><span class='pill red'>Red</span></td></tr><tr><td><b>Lead Satellite Systems Engineer</b><div class='sub'>Orbitworks · Satellite &amp; Customer Operations</div></td><td>Closed</td><td class='num'>308</td><td class='num'>1</td><td class='num'>394</td><td><span class='pill red'>Red</span></td></tr><tr><td><b>Test Infrastructure Engineer</b><div class='sub'>Orbitworks · Engineering Infrastructure</div></td><td>Published</td><td class='num'>298</td><td class='num'>1</td><td class='num'>351</td><td><span class='pill red'>Red</span></td></tr><tr><td><b>Manufacturing Test Engineer</b><div class='sub'>Orbitworks · Operations</div></td><td>Closed</td><td class='num'>198</td><td class='num'>2</td><td class='num'>376</td><td><span class='pill red'>Red</span></td></tr><tr><td><b>Quality Inspector</b><div class='sub'>Orbitworks · Operations</div></td><td>Closed</td><td class='num'>189</td><td class='num'>1</td><td class='num'>534</td><td><span class='pill red'>Red</span></td></tr><tr><td><b>Director of Industrial Management</b><div class='sub'>Orbitworks · Operations</div></td><td>Published</td><td class='num'>176</td><td class='num'>—</td><td class='num'>472</td><td><span class='pill orange'>Orange</span></td></tr><tr><td><b>Satellite Operations Software Engineer</b><div class='sub'>Orbitworks · Engineering Infrastructure</div></td><td>Published</td><td class='num'>170</td><td class='num'>3</td><td class='num'>581</td><td><span class='pill orange'>Orange</span></td></tr><tr><td><b>Jr. Test Technician [Only Emirati]</b><div class='sub'>Orbitworks · Operations</div></td><td>Closed</td><td class='num'>149</td><td class='num'>1</td><td class='num'>360</td><td><span class='pill orange'>Orange</span></td></tr><tr><td><b>Brand and Content Specialist</b><div class='sub'>Orbitworks · Business Operations</div></td><td>Closed</td><td class='num'>132</td><td class='num'>—</td><td class='num'>954</td><td><span class='pill orange'>Orange</span></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid two" style="margin-top:18px">
+      <div class="card">
+        <h2>Highest Opportunity Volume</h2>
+        <table>
+          <thead><tr><th>Posting</th><th class="num">Opportunities</th><th>Volume</th></tr></thead>
+          <tbody><tr><td>IT &amp; Systems Administrator</td><td class='num'>1,450</td><td><div class='bar'><span style='width:100.0%'></span></div></td></tr><tr><td>Site Reliability Engineer</td><td class='num'>1,147</td><td><div class='bar'><span style='width:79.1%'></span></div></td></tr><tr><td>Director of Industrial Management</td><td class='num'>278</td><td><div class='bar'><span style='width:19.2%'></span></div></td></tr><tr><td>Senior Full-Stack Web Developer</td><td class='num'>46</td><td><div class='bar'><span style='width:3.2%'></span></div></td></tr><tr><td>Satellite Operations Software Engineer</td><td class='num'>23</td><td><div class='bar'><span style='width:1.6%'></span></div></td></tr><tr><td>Social Media Specialist</td><td class='num'>17</td><td><div class='bar'><span style='width:1.2%'></span></div></td></tr><tr><td>Finance Intern</td><td class='num'>14</td><td><div class='bar'><span style='width:1.0%'></span></div></td></tr><tr><td>Senior Satellite Systems Engineer</td><td class='num'>13</td><td><div class='bar'><span style='width:0.9%'></span></div></td></tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Posting Owner Snapshot</h2>
+        <table>
+          <thead><tr><th>Owner</th><th class="num">Published</th><th class="num">Closed</th><th class="num">Total</th></tr></thead>
+          <tbody><tr><td>Alys Bowerman (...6abed)</td><td class='num'>1</td><td class='num'>3</td><td class='num'>4</td></tr><tr><td>Lobhana Ahale (...f9711)</td><td class='num'>9</td><td class='num'>1</td><td class='num'>10</td></tr><tr><td>Marianela Mata (...ee41a)</td><td class='num'>7</td><td class='num'>11</td><td class='num'>18</td></tr><tr><td>Rabia Nasrallah (...006ea)</td><td class='num'>1</td><td class='num'>10</td><td class='num'>11</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2>Recommended Actions</h2>
+      <div class="insight">
+        <div class="callout"><b>1. Fix Interview & Offer drag</b><span class="small">Set interview scheduling and feedback SLAs; review postings where Interview & Offer is above 80% of total stage time.</span></div>
+        <div class="callout"><b>2. Review Applicant-stage delays</b><span class="small">For postings like Quality Inspector and Head of Marketing, the largest delay is not offer—it is earlier applicant review or screening.</span></div>
+        <div class="callout"><b>3. Escalate aging requisitions</b><span class="small">Roles open longer than 180 days need a hiring-manager check on requirements, compensation, sourcing channel, or interview design.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">Generated from dashboard-postings.zip · Self-contained HTML suitable for Confluence, Drive, or browser sharing.</div>
+</body>
+</html>

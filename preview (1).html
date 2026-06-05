@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline Dashboard Analysis</title>
+<style>
+:root {
+  --bg: #f6f8fb; --card: #ffffff; --ink:#172033; --muted:#657085; --line:#e7ebf2;
+  --accent:#3758f9; --accent2:#14a38b; --warn:#f59e0b; --bad:#ef4444; --soft:#eef2ff;
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 28px; }
+.hero { background: linear-gradient(135deg,#111827,#334155 55%,#3758f9); color:white; border-radius: 24px; padding: 30px; box-shadow: 0 18px 45px rgba(15,23,42,.18); }
+.hero h1 { margin:0 0 8px; font-size: clamp(28px,4vw,44px); letter-spacing:-.04em; }
+.hero p { margin:0; color:#dbeafe; font-size: 16px; max-width:860px; }
+.meta { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+.pill { background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.20); border-radius:999px; padding:8px 12px; font-size:13px; }
+.grid { display:grid; gap:16px; margin-top:18px; }
+.kpis { grid-template-columns: repeat(6, 1fr); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+.kpi .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+.kpi .value { font-size:30px; line-height:1.1; font-weight:800; margin-top:8px; letter-spacing:-.03em; }
+.kpi .sub { color:var(--muted); font-size:12px; margin-top:8px; }
+.section { margin-top:22px; display:grid; grid-template-columns: 1.1fr .9fr; gap:16px; }
+.full { grid-column: 1 / -1; }
+h2 { margin:0 0 12px; font-size:18px; letter-spacing:-.02em; }
+h3 { margin: 0 0 10px; font-size:15px; }
+svg { width:100%; height:auto; display:block; }
+.insights { display:grid; gap:10px; }
+.insight { border-left:4px solid var(--accent); background:#f8fafc; padding:12px 14px; border-radius:12px; color:#263247; font-size:14px; }
+.table { width:100%; border-collapse:collapse; font-size:13px; }
+.table th, .table td { padding:10px; border-bottom:1px solid var(--line); text-align:left; }
+.table th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+.footer { color:var(--muted); font-size:12px; text-align:center; padding:24px; }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3,1fr); } .section { grid-template-columns:1fr; } }
+@media (max-width: 720px) { .wrap { padding:14px; } .kpis { grid-template-columns: repeat(2,1fr); } .kpi .value { font-size:24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>Pipeline Dashboard Analysis</h1>
+    <p>Visual summary of recruiting pipeline volume, stage movement, candidate source mix, bottlenecks, and time-to-hire performance from the uploaded exports.</p>
+    <div class="meta">
+      <div class="pill">Data source: 14 CSV exports</div>
+      <div class="pill">Generated: 2026-06-05</div>
+      <div class="pill">Format: self-contained HTML</div>
+    </div>
+  </div>
+
+  <div class="grid kpis">
+    <div class="card kpi"><div class="label">Created</div><div class="value">11,336</div><div class="sub">Opportunities in timeframe</div></div>
+    <div class="card kpi"><div class="label">Hired</div><div class="value">24</div><div class="sub">0.21% of created</div></div>
+    <div class="card kpi"><div class="label">Advanced</div><div class="value">1,759</div><div class="sub">15.5% of created</div></div>
+    <div class="card kpi"><div class="label">Archived</div><div class="value">13,690</div><div class="sub">120.8% vs created volume</div></div>
+    <div class="card kpi"><div class="label">Avg. pipeline age</div><div class="value">139</div><div class="sub">Days in pipeline</div></div>
+    <div class="card kpi"><div class="label">Avg. time to hire</div><div class="value">67.4</div><div class="sub">Days</div></div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Key highlights</h2>
+      <div class="insights"><div class="insight">Pipeline is highly top-heavy: 11,336 opportunities created, but only 24 hires in the timeframe (0.21% hire rate).</div><div class="insight">New Applicant is the largest active bottleneck with 2,963 active opportunities and a 94% archive rate.</div><div class="insight">Applied candidates produce 96.3% of created opportunities but only 54.2% of hires, indicating low downstream yield.</div><div class="insight">Sourced candidates are only 3.6% of created volume but 37.5% of hires; prioritize sourcing capacity and conversion learning.</div><div class="insight">Average time to hire is 67.4 days, while average days in pipeline is 139 days, suggesting many non-hired opportunities stay open for extended periods.</div><div class="insight">Slowest stages by average days include New applicant, Reached out, Checking Details; these are good targets for SLA review.</div></div>
+    </div>
+    <div class="card">
+      <h2>Source mix: created vs hired</h2>
+      <div id="originChart"></div>
+    </div>
+
+    <div class="card full">
+      <h2>Stage volume and active bottlenecks</h2>
+      <div id="stageVolume"></div>
+    </div>
+
+    <div class="card">
+      <h2>Movement outcomes by stage</h2>
+      <div id="movementChart"></div>
+    </div>
+    <div class="card">
+      <h2>Slowest stages</h2>
+      <div id="slowChart"></div>
+    </div>
+
+    <div class="card full">
+      <h2>Average time to hire trend</h2>
+      <div id="trendChart"></div>
+    </div>
+
+    <div class="card full">
+      <h2>Executive stage table</h2>
+      <table class="table">
+        <thead><tr><th>Stage</th><th>Active</th><th>Distinct opps.</th><th>Advanced %</th><th>Archived %</th><th>Avg. days</th></tr></thead>
+        <tbody>
+        <tr><td>New applicant</td><td>2,963</td><td>13,319</td><td>6%</td><td>94%</td><td>29.5</td></tr><tr><td>New lead</td><td>744</td><td>1,007</td><td>84%</td><td>16%</td><td>11.7</td></tr><tr><td>Phone screen</td><td>167</td><td>684</td><td>38%</td><td>41%</td><td>11.3</td></tr><tr><td>Shortlist</td><td>119</td><td>594</td><td>49%</td><td>46%</td><td>12.4</td></tr><tr><td>Technical screen</td><td>69</td><td>301</td><td>33%</td><td>58%</td><td>12.9</td></tr><tr><td>Reached out</td><td>38</td><td>62</td><td>42%</td><td>56%</td><td>19.4</td></tr><tr><td>Checking Details</td><td>26</td><td>180</td><td>19%</td><td>57%</td><td>17.3</td></tr><tr><td>Responded</td><td>22</td><td>37</td><td>51%</td><td>49%</td><td>9.0</td></tr><tr><td>Panel interview</td><td>16</td><td>82</td><td>68%</td><td>20%</td><td>13.7</td></tr><tr><td>Challenge</td><td>11</td><td>85</td><td>85%</td><td>9%</td><td>6.8</td></tr><tr><td>Challenge Review</td><td>9</td><td>66</td><td>39%</td><td>48%</td><td>4.7</td></tr><tr><td>Panel Complete</td><td>4</td><td>55</td><td>33%</td><td>52%</td><td>12.3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer">Upload this HTML file to Google Drive, attach it to Confluence, or paste sections into a Confluence HTML/iframe macro where enabled.</div>
+</div>
+<script>
+const D = {"kpis": {"created": 11336, "hired": 24, "advanced": 1759, "archived": 13690, "avg_days": 139, "tth": 67.4, "hire_rate": 0.002117148906139732}, "origin": [{"Origin": "Applied", "created_pct": 0.963, "hired_pct": 0.542, "efficiency_index": 0.5628245067497405}, {"Origin": "Referred", "created_pct": 0.001, "hired_pct": 0.083, "efficiency_index": 83.0}, {"Origin": "Sourced", "created_pct": 0.036000000000000004, "hired_pct": 0.375, "efficiency_index": 10.416666666666666}], "stage_top": [{"stage": "New applicant", "Active opportunities_n": 2963.0, "New opportunities_n": 15256.0, "Historical opportunities_n": 15980.0}, {"stage": "New lead", "Active opportunities_n": 744.0, "New opportunities_n": 215.0, "Historical opportunities_n": 1056.0}, {"stage": "Phone screen", "Active opportunities_n": 167.0, "New opportunities_n": 378.0, "Historical opportunities_n": 735.0}, {"stage": "Shortlist", "Active opportunities_n": 119.0, "New opportunities_n": 374.0, "Historical opportunities_n": 628.0}, {"stage": "Technical screen", "Active opportunities_n": 69.0, "New opportunities_n": 225.0, "Historical opportunities_n": 333.0}, {"stage": "Reached out", "Active opportunities_n": 38.0, "New opportunities_n": 56.0, "Historical opportunities_n": 83.0}, {"stage": "Checking Details", "Active opportunities_n": 26.0, "New opportunities_n": 120.0, "Historical opportunities_n": 170.0}, {"stage": "Responded", "Active opportunities_n": 22.0, "New opportunities_n": 30.0, "Historical opportunities_n": 47.0}, {"stage": "Panel interview", "Active opportunities_n": 16.0, "New opportunities_n": 27.0, "Historical opportunities_n": 83.0}, {"stage": "Challenge", "Active opportunities_n": 11.0, "New opportunities_n": 8.0, "Historical opportunities_n": 78.0}], "move_top": [{"stage": "nan", "% Advanced_p": 0.16, "% Archived_p": 0.82, "% Hired_p": 0.0, "% Moved back_p": 0.02, "Distinct opportunities_n": 14589.0}, {"stage": "New applicant", "% Advanced_p": 0.06, "% Archived_p": 0.94, "% Hired_p": 0.0, "% Moved back_p": 0.0, "Distinct opportunities_n": 13319.0}, {"stage": "New lead", "% Advanced_p": 0.84, "% Archived_p": 0.16, "% Hired_p": 0.0, "% Moved back_p": 0.0, "Distinct opportunities_n": 1007.0}, {"stage": "Phone screen", "% Advanced_p": 0.38, "% Archived_p": 0.41, "% Hired_p": 0.0, "% Moved back_p": 0.2, "Distinct opportunities_n": 684.0}, {"stage": "Shortlist", "% Advanced_p": 0.49, "% Archived_p": 0.46, "% Hired_p": 0.0, "% Moved back_p": 0.04, "Distinct opportunities_n": 594.0}, {"stage": "Technical screen", "% Advanced_p": 0.33, "% Archived_p": 0.58, "% Hired_p": 0.0, "% Moved back_p": 0.09, "Distinct opportunities_n": 301.0}, {"stage": "Checking Details", "% Advanced_p": 0.19, "% Archived_p": 0.57, "% Hired_p": 0.0, "% Moved back_p": 0.23, "Distinct opportunities_n": 180.0}, {"stage": "Challenge", "% Advanced_p": 0.85, "% Archived_p": 0.09, "% Hired_p": 0.0, "% Moved back_p": 0.06, "Distinct opportunities_n": 85.0}, {"stage": "Panel interview", "% Advanced_p": 0.68, "% Archived_p": 0.2, "% Hired_p": 0.0, "% Moved back_p": 0.12, "Distinct opportunities_n": 82.0}, {"stage": "Challenge Review", "% Advanced_p": 0.39, "% Archived_p": 0.48, "% Hired_p": 0.0, "% Moved back_p": 0.13, "Distinct opportunities_n": 66.0}], "slow": [{"stage": "New applicant", "avg_days": 29.5, "hire_avg_days": 29.5}, {"stage": "Reached out", "avg_days": 19.4, "hire_avg_days": 0.0}, {"stage": "Checking Details", "avg_days": 17.3, "hire_avg_days": 6.2}, {"stage": "Panel interview", "avg_days": 13.7, "hire_avg_days": 15.3}, {"stage": "Technical screen", "avg_days": 12.9, "hire_avg_days": 12.9}, {"stage": "Shortlist", "avg_days": 12.4, "hire_avg_days": 5.6}], "trend": [{"Week": "2026-01-05", "Avg. days to hire": 37.6, "Hired opportunites": 3}, {"Week": "2026-01-12", "Avg. days to hire": 0.0, "Hired opportunites": 1}, {"Week": "2026-01-19", "Avg. days to hire": 174.4, "Hired opportunites": 3}, {"Week": "2026-01-26", "Avg. days to hire": 34.3, "Hired opportunites": 2}, {"Week": "2026-02-02", "Avg. days to hire": 5.9, "Hired opportunites": 1}, {"Week": "2026-02-09", "Avg. days to hire": 90.8, "Hired opportunites": 1}, {"Week": "2026-02-16", "Avg. days to hire": 52.5, "Hired opportunites": 2}, {"Week": "2026-02-23", "Avg. days to hire": 34.2, "Hired opportunites": 1}, {"Week": "2026-03-02", "Avg. days to hire": 63.3, "Hired opportunites": 1}, {"Week": "2026-03-09", "Avg. days to hire": 0.0, "Hired opportunites": 1}, {"Week": "2026-03-30", "Avg. days to hire": 49.9, "Hired opportunites": 1}, {"Week": "2026-04-20", "Avg. days to hire": 68.8, "Hired opportunites": 3}, {"Week": "2026-05-11", "Avg. days to hire": 55.9, "Hired opportunites": 1}, {"Week": "2026-05-18", "Avg. days to hire": 61.6, "Hired opportunites": 2}, {"Week": "2026-06-01", "Avg. days to hire": 178.2, "Hired opportunites": 1}], "funnel": [{"stage": "New lead", "Distinct opportunities_n": 1007.0, "Advanced movement_n": 848.0, "Archived movement_n": 160.0, "Hired movement_n": 1.0}, {"stage": "Reached out", "Distinct opportunities_n": 62.0, "Advanced movement_n": 26.0, "Archived movement_n": 35.0, "Hired movement_n": 0.0}, {"stage": "Responded", "Distinct opportunities_n": 37.0, "Advanced movement_n": 20.0, "Archived movement_n": 19.0, "Hired movement_n": 0.0}, {"stage": "New applicant", "Distinct opportunities_n": 13319.0, "Advanced movement_n": 847.0, "Archived movement_n": 12477.0, "Hired movement_n": 0.0}, {"stage": "Shortlist", "Distinct opportunities_n": 594.0, "Advanced movement_n": 318.0, "Archived movement_n": 298.0, "Hired movement_n": 0.0}, {"stage": "Challenge", "Distinct opportunities_n": 85.0, "Advanced movement_n": 76.0, "Archived movement_n": 8.0, "Hired movement_n": 0.0}, {"stage": "Challenge Review", "Distinct opportunities_n": 66.0, "Advanced movement_n": 28.0, "Archived movement_n": 34.0, "Hired movement_n": 0.0}, {"stage": "Checking Details", "Distinct opportunities_n": 180.0, "Advanced movement_n": 37.0, "Archived movement_n": 110.0, "Hired movement_n": 0.0}, {"stage": "Offer", "Distinct opportunities_n": 37.0, "Advanced movement_n": 0.0, "Archived movement_n": 14.0, "Hired movement_n": 22.0}, {"stage": "Hired", "Distinct opportunities_n": 0.0, "Advanced movement_n": 0.0, "Archived movement_n": 0.0, "Hired movement_n": 0.0}], "insights": ["Pipeline is highly top-heavy: 11,336 opportunities created, but only 24 hires in the timeframe (0.21% hire rate).", "New Applicant is the largest active bottleneck with 2,963 active opportunities and a 94% archive rate.", "Applied candidates produce 96.3% of created opportunities but only 54.2% of hires, indicating low downstream yield.", "Sourced candidates are only 3.6% of created volume but 37.5% of hires; prioritize sourcing capacity and conversion learning.", "Average time to hire is 67.4 days, while average days in pipeline is 139 days, suggesting many non-hired opportunities stay open for extended periods.", "Slowest stages by average days include New applicant, Reached out, Checking Details; these are good targets for SLA review."]};
+
+function el(id){ return document.getElementById(id); }
+function fmt(n){ return Number(n).toLocaleString(undefined, {maximumFractionDigits:1}); }
+function pct(n){ return (Number(n)*100).toFixed(1)+'%'; }
+
+function barChart(target, rows, keys, labels, opts={}) {
+  const w=920, h= Math.max(260, rows.length*34+70), m={l:170,r:30,t:20,b:35};
+  const max=Math.max(...rows.flatMap(r=>keys.map(k=>+r[k]||0)),1);
+  const bw=(h-m.t-m.b)/rows.length*0.68, gap=(h-m.t-m.b)/rows.length*0.32;
+  const colors=['#3758f9','#14a38b','#f59e0b','#ef4444'];
+  let svg=`<svg viewBox="0 0 ${w} ${h}" role="img">`;
+  rows.forEach((r,i)=>{
+    const y=m.t+i*(bw+gap);
+    svg+=`<text x="${m.l-8}" y="${y+bw*.65}" text-anchor="end" font-size="12" fill="#475569">${r.stage || r.Origin}</text>`;
+    keys.forEach((k,j)=>{
+      const val=+r[k]||0, x=m.l, bh=bw/keys.length-2, yy=y+j*(bw/keys.length);
+      const ww=(w-m.l-m.r)*val/max;
+      svg+=`<rect x="${x}" y="${yy}" width="${ww}" height="${bh}" rx="5" fill="${colors[j]}"></rect>`;
+      if(ww>38) svg+=`<text x="${x+ww-6}" y="${yy+bh*.72}" text-anchor="end" font-size="11" fill="white">${opts.percent?pct(val):fmt(val)}</text>`;
+    });
+  });
+  labels.forEach((lab,j)=>svg+=`<circle cx="${m.l+j*170}" cy="${h-14}" r="5" fill="${colors[j]}"></circle><text x="${m.l+10+j*170}" y="${h-10}" font-size="12" fill="#475569">${lab}</text>`);
+  svg+='</svg>'; target.innerHTML=svg;
+}
+
+function stackedPct(target, rows) {
+  const w=920, h=Math.max(300, rows.length*36+50), m={l:170,r:30,t:16,b:25};
+  const keys=['% Advanced_p','% Archived_p','% Hired_p','% Moved back_p'];
+  const labels=['Advanced','Archived','Hired','Moved back'], colors=['#14a38b','#ef4444','#3758f9','#f59e0b'];
+  let svg=`<svg viewBox="0 0 ${w} ${h}">`;
+  rows.forEach((r,i)=>{
+    const y=m.t+i*34, barH=22; let x=m.l;
+    svg+=`<text x="${m.l-8}" y="${y+15}" text-anchor="end" font-size="12" fill="#475569">${r.stage}</text>`;
+    keys.forEach((k,j)=>{ const val=+r[k]||0; const ww=(w-m.l-m.r)*val; svg+=`<rect x="${x}" y="${y}" width="${ww}" height="${barH}" rx="${j==0?5:0}" fill="${colors[j]}"></rect>`; if(ww>38) svg+=`<text x="${x+ww/2}" y="${y+15}" text-anchor="middle" font-size="10" fill="white">${(val*100).toFixed(0)}%</text>`; x+=ww; });
+  });
+  labels.forEach((lab,j)=>svg+=`<circle cx="${m.l+j*150}" cy="${h-10}" r="5" fill="${colors[j]}"></circle><text x="${m.l+10+j*150}" y="${h-6}" font-size="12" fill="#475569">${lab}</text>`);
+  svg+='</svg>'; target.innerHTML=svg;
+}
+
+function lineChart(target, rows) {
+  const w=920,h=330,m={l:54,r:24,t:18,b:54};
+  const vals=rows.map(r=>+r['Avg. days to hire']||0), max=Math.max(...vals,1), min=0;
+  const x=i=>m.l+i*(w-m.l-m.r)/(rows.length-1), y=v=>h-m.b-(v-min)*(h-m.t-m.b)/(max-min);
+  let d=vals.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join(' ');
+  let svg=`<svg viewBox="0 0 ${w} ${h}">`;
+  for(let g=0; g<=4; g++){ const yy=m.t+g*(h-m.t-m.b)/4; const val=max-(max-min)*g/4; svg+=`<line x1="${m.l}" x2="${w-m.r}" y1="${yy}" y2="${yy}" stroke="#e7ebf2"/><text x="${m.l-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#64748b">${val.toFixed(0)}</text>`; }
+  svg+=`<path d="${d}" fill="none" stroke="#3758f9" stroke-width="3"/>`;
+  vals.forEach((v,i)=>svg+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#3758f9"><title>${rows[i].Week}: ${v} days, hires: ${rows[i]['Hired opportunites']}</title></circle>`);
+  rows.forEach((r,i)=>{ if(i%2===0) svg+=`<text x="${x(i)}" y="${h-24}" text-anchor="middle" font-size="10" fill="#64748b" transform="rotate(-25 ${x(i)} ${h-24})">${r.Week.slice(5)}</text>`; });
+  svg+='</svg>'; target.innerHTML=svg;
+}
+
+barChart(el('originChart'), D.origin, ['created_pct','hired_pct'], ['Created %','Hired %'], {percent:true});
+barChart(el('stageVolume'), D.stage_top, ['Active opportunities_n','New opportunities_n','Historical opportunities_n'], ['Active','New','Historical']);
+stackedPct(el('movementChart'), D.move_top);
+barChart(el('slowChart'), D.slow, ['avg_days','hire_avg_days'], ['Avg days','Hired avg days']);
+lineChart(el('trendChart'), D.trend);
+</script>
+</body>
+</html>
